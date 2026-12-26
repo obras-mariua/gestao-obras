@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gestão de Obras – Mariuá Bahia</title>
+<style>
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#f3f5f9;color:#1a1a1a}
+.lg{max-width:400px;margin:9vh auto;background:#fff;border-radius:14px;box-shadow:0 4px 24px #0002;padding:26px 24px}
+.lg h1{font-size:20px;margin:0 0 2px}.lg .sub{color:#667;font-size:13px;margin:0 0 18px}
+.lg label{display:block;font-size:13px;color:#445;margin:10px 0 4px}
+.lg input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px 12px;border:1px solid #c9ced8;border-radius:9px}
+.lg button{width:100%;margin-top:16px;font:inherit;font-size:16px;font-weight:600;padding:11px;border:0;border-radius:9px;background:#1c4f9c;color:#fff;cursor:pointer}
+.lg button.v{background:#fff;color:#1c4f9c;border:1px solid #1c4f9c;margin-top:10px}
+.lg button:disabled{opacity:.6}.msg{min-height:20px;font-size:13px;margin-top:10px;color:#a3121a}.ft{font-size:11px;color:#889;margin-top:16px;text-align:center}
+</style></head><body>
+<div class="lg"><h1>🔐 Gestão de Obras</h1><p class="sub">Mariuá Bahia · Contrato Coelba</p>
+<form id="f" autocomplete="on"><label for="e">E-mail</label><input id="e" type="email" autocomplete="username" required>
+<label for="p">Senha</label><input id="p" type="password" autocomplete="current-password" required>
+<button id="b" type="submit">Entrar</button><div class="msg" id="m"></div></form><div id="esc"></div>
+<div class="ft">Acesso restrito. Os dados só abrem com e-mail e senha cadastrados pela gestão. Atualizado em 26/12/2026 13h36.</div></div>
+<script>
+(function(){const V=[{"d": "gestao", "n": "Gestão (Todas as Bases)"}, {"d": "gestao-sf", "n": "Gestão (Todas as Bases)"}, {"d": "coordenacao", "n": "Coordenação"}, {"d": "coordenacao-sf", "n": "Coordenação"}, {"d": "serrinha", "n": "Base Serrinha"}, {"d": "serrinha-sf", "n": "Base Serrinha"}, {"d": "jacobina", "n": "Base Jacobina"}, {"d": "jacobina-sf", "n": "Base Jacobina"}, {"d": "irece", "n": "Base Irecê"}, {"d": "irece-sf", "n": "Base Irecê"}, {"d": "feira", "n": "Feira de Santana"}, {"d": "bases-serrinha-feira", "n": "Serrinha e Feira de Santana", "c": ["serrinha", "feira", "serrinha-sf", "feira-sf"]}, {"d": "bases-serrinha-feira-sf", "n": "Serrinha e Feira de Santana", "c": ["serrinha", "feira", "serrinha-sf", "feira-sf"]}];const te=new TextEncoder();
+const ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u)));const hex=u=>[...new Uint8Array(u)].map(x=>x.toString(16).padStart(2,'0')).join('');
+const ir=(d,vk,v,ab)=>{try{sessionStorage.setItem('mariua_vk',JSON.stringify({v,k:vk}));sessionStorage.setItem('mariua_ab',JSON.stringify({v,ab:JSON.stringify(ab||null)}))}catch(e){}location.href=d+'/'};
+document.getElementById('f').onsubmit=async ev=>{ev.preventDefault();const m=document.getElementById('m'),b=document.getElementById('b'),E=document.getElementById('esc');m.textContent='';E.innerHTML='';b.disabled=true;b.textContent='Entrando…';
+ try{const e=document.getElementById('e').value.trim().toLowerCase(),p=document.getElementById('p').value;const h=hex(await crypto.subtle.digest('SHA-256',te.encode('mariua|'+e)));
+  const ok=[];const kc={};for(const x of V){let A=null;try{A=await fetch(x.d+'/seed/acesso.json',{cache:'no-store'}).then(r=>r.json())}catch(_){continue}const u=(A.u||[]).find(q=>q.h===h);if(!u)continue;
+   const ck=u.s+'|'+u.it;if(!kc[ck]){const pk=await crypto.subtle.importKey('raw',te.encode(p),'PBKDF2',false,['deriveBits']);const _rb=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:ub(u.s),iterations:u.it},pk,256);kc[ck]=await crypto.subtle.importKey('raw',_rb,'AES-GCM',false,['decrypt']);/*25/12 (Alecio): Programação Do Dia editável – prova do login para o serviço da programação (sem senha)*/try{const _t=hex(await crypto.subtle.digest('SHA-256',te.encode('mariua-prog|'+b64(_rb))));sessionStorage.setItem('mariua_pt',JSON.stringify({h,t:_t}))}catch(_){}}
+   try{const vk=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(u.iv),additionalData:te.encode('mariua-acesso')},kc[ck],ub(u.w));let ab=null;if(u.a){try{ab=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(u.a.iv),additionalData:te.encode('mariua-abas')},kc[ck],ub(u.a.ct))))}catch(_){}}ok.push({x,vk:b64(vk),v:A.v,ab})}catch(_){}}
+  if(!ok.length)throw 0;{const cob=new Set(ok.flatMap(o=>o.x.c||[]));if(cob.size){const f2=ok.filter(o=>!cob.has(o.x.d));ok.length=0;f2.forEach(o=>ok.push(o))}}if(ok.length===1){b.textContent='Abrindo…';ir(ok[0].x.d,ok[0].vk,ok[0].v,ok[0].ab);return}
+  b.disabled=false;b.textContent='Entrar';E.innerHTML='<p style="font-size:14px;margin:14px 0 0">Escolha a versão:</p>';ok.forEach(o=>{const bt=document.createElement('button');bt.className='v';bt.textContent=o.x.n;bt.onclick=()=>ir(o.x.d,o.vk,o.v,o.ab);E.appendChild(bt)})}
+ catch(err){m.textContent=err===0?'E-mail ou senha incorretos, ou acesso ainda não liberado.':'Não foi possível entrar: '+(err&&err.message||err);b.disabled=false;b.textContent='Entrar'}}})();
+</script></body></html>
