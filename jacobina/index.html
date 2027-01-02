@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gestão de Obras – Mariuá Bahia</title>
+<style>
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#f3f5f9;color:#1a1a1a}
+.lg{max-width:380px;margin:9vh auto;background:#fff;border-radius:14px;box-shadow:0 4px 24px #0002;padding:26px 24px}
+.lg h1{font-size:20px;margin:0 0 2px}.lg .sub{color:#667;font-size:13px;margin:0 0 18px}
+.lg label{display:block;font-size:13px;color:#445;margin:10px 0 4px}
+.lg input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px 12px;border:1px solid #c9ced8;border-radius:9px}
+.lg button{width:100%;margin-top:16px;font:inherit;font-size:16px;font-weight:600;padding:11px;border:0;border-radius:9px;background:#1c4f9c;color:#fff;cursor:pointer}
+.lg button:disabled{opacity:.6}.msg{min-height:20px;font-size:13px;margin-top:10px;color:#a3121a}.ft{font-size:11px;color:#889;margin-top:16px;text-align:center}
+</style></head><body>
+<div class="lg" id="lg"><h1>🔐 Gestão de Obras</h1><p class="sub">Mariuá Bahia · Acesso: Jacobina</p>
+<form id="f" autocomplete="on"><label for="e">E-mail</label><input id="e" type="email" autocomplete="username" required>
+<label for="p">Senha</label><input id="p" type="password" autocomplete="current-password" required>
+<button id="b" type="submit">Entrar</button><div class="msg" id="m"></div></form>
+<div class="ft">Acesso restrito. Os dados só abrem com e-mail e senha cadastrados pela gestão.</div></div>
+<script>
+(function(){
+const PAGE='index.html';const te=new TextEncoder();
+const ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u)));
+const hex=u=>[...new Uint8Array(u)].map(x=>x.toString(16).padStart(2,'0')).join('');
+const ss={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}},del:k=>{try{sessionStorage.removeItem(k)}catch(e){}}};
+const raw=window.fetch.bind(window);let KEY=null;
+async function gun(buf){const ds=new DecompressionStream('gzip');const st=new Blob([buf]).stream().pipeThrough(ds);return await new Response(st).arrayBuffer()}
+async function dec(o){const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(o.iv),additionalData:te.encode('mariua-dados')},KEY,ub(o.ct));return gun(pt)}
+window.fetch=async function(input,init){const u=String(input&&input.url||input);
+ if(KEY&&/(^|\/)seed\/[^?#]+\.json/.test(u)&&!/acesso\.json/.test(u)){const r=await raw(u+(u.includes('?')?'&':'?')+'v='+encodeURIComponent(window.__mVer||''),Object.assign({},init||{},{cache:'no-store'}));if(!r.ok)return r;const t=await r.text();let o=null;try{o=JSON.parse(t)}catch(e){}
+  if(o&&o.__enc){let pt;try{pt=await dec(o)}catch(e){try{sessionStorage.removeItem('mariua_vk')}catch(_){}if(!window.__mRel){window.__mRel=1;alert('O sistema foi atualizado agora há pouco. A página vai recarregar – entre de novo com e-mail e senha.');location.reload()}throw e}return new Response(pt,{status:200,headers:{'Content-Type':'application/json'}})}return new Response(t,{status:r.status,headers:r.headers})}
+ return raw(input,init)};
+async function abrir(){const o=await raw('seed/_'+PAGE+'.enc.json',{cache:'no-store'}).then(r=>r.json());let h=new TextDecoder().decode(await dec(o));
+ const sair='<script>(function(){var F=false;try{F=window.top!==window.self}catch(e){F=true}var gy=function(){return window.pageYOffset||(document.scrollingElement&&document.scrollingElement.scrollTop)||0};var up=function(){try{window.scrollTo({top:0,behavior:"smooth"})}catch(e){window.scrollTo(0,0)}};if(F){/*dentro do Painel: sem botao proprio; avisa a tela principal e obedece ao Voltar ao Topo dela*/var tell=function(){try{window.parent.postMessage({__topoY:gy()},"*")}catch(e){}};window.addEventListener("scroll",tell,{passive:true});window.addEventListener("message",function(e){if(e.data&&e.data.__topoGo){up();setTimeout(tell,600)}});return}var st="position:fixed;right:10px;z-index:99999;font:600 13px system-ui;padding:7px 12px;border-radius:18px;border:1px solid #1c4f9c;cursor:pointer;box-shadow:0 2px 8px #0002;";var fy=0;var t=document.createElement("button");t.textContent="⬆ Voltar ao Topo";t.id="lgTopo";t.title="Voltar ao Topo da Tela";t.setAttribute("data-norel","1");t.style.cssText=st+"bottom:48px;background:#1c4f9c;color:#fff;display:none";var sy=function(){t.style.display=(gy()>300||fy>300)?"":"none"};t.onclick=function(){up();try{var fs=document.querySelectorAll("iframe");for(var i=0;i<fs.length;i++){try{fs[i].contentWindow.postMessage({__topoGo:1},"*")}catch(e){}}}catch(e){}fy=0;setTimeout(sy,700)};window.addEventListener("scroll",sy,{passive:true});window.addEventListener("message",function(e){if(e.data&&typeof e.data.__topoY==="number"){fy=e.data.__topoY;sy()}});var b=document.createElement("button");b.textContent="🔒 Sair";b.id="lgSair";b.setAttribute("data-norel","1");b.style.cssText=st+"bottom:10px;background:#fff;color:#1c4f9c";b.onclick=function(){try{sessionStorage.clear()}catch(e){}location.reload()};var put=function(){if(!document.body)return;if(!b.parentNode)document.body.appendChild(b);if(!t.parentNode)document.body.appendChild(t);sy()};document.addEventListener("DOMContentLoaded",put);put()})();<\/script>';
+ try{window.__claudePre=window.claude||null;if(window.claude&&window.claude.use){window.__dlPreP=window.claude.use('downloads').catch(()=>null)}}catch(e){}const i=h.lastIndexOf('</body>');h=i>0?h.slice(0,i)+sair+h.slice(i):h+sair;document.open();document.write(h);document.close()}
+async function comChave(vkb64,v,ab){window.__mVer=v;if(ab!==undefined)ss.set('mariua_ab',JSON.stringify({v,ab:JSON.stringify(ab||null)}));KEY=await crypto.subtle.importKey('raw',ub(vkb64),'AES-GCM',false,['decrypt']);ss.set('mariua_vk',JSON.stringify({v,k:vkb64}));await abrir()}
+(async()=>{let A=null;try{A=await raw('seed/acesso.json',{cache:'no-store'}).then(r=>r.json())}catch(e){document.getElementById('m').textContent='Não foi possível carregar o acesso. Verifique a conexão.';return}
+ const sv=ss.get('mariua_vk');if(sv){try{const o=JSON.parse(sv),q=JSON.parse(ss.get('mariua_ab')||'null');if(o.v===A.v&&q&&q.v===A.v){await comChave(o.k,o.v);return}ss.del('mariua_vk')}catch(e){ss.del('mariua_vk')}}
+ document.getElementById('f').onsubmit=async ev=>{ev.preventDefault();const m=document.getElementById('m'),b=document.getElementById('b');m.textContent='';b.disabled=true;b.textContent='Entrando…';
+  try{const e=document.getElementById('e').value.trim().toLowerCase(),p=document.getElementById('p').value;const h=hex(await crypto.subtle.digest('SHA-256',te.encode('mariua|'+e)));const u=(A.u||[]).find(x=>x.h===h);
+   if(!u)throw 0;const pk=await crypto.subtle.importKey('raw',te.encode(p),'PBKDF2',false,['deriveBits']);const ku=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:ub(u.s),iterations:u.it},pk,256);
+   const k=await crypto.subtle.importKey('raw',ku,'AES-GCM',false,['decrypt']);try{const _t=hex(await crypto.subtle.digest('SHA-256',te.encode('mariua-prog|'+b64(ku))));sessionStorage.setItem('mariua_pt',JSON.stringify({h,t:_t}))}catch(_){}const vk=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(u.iv),additionalData:te.encode('mariua-acesso')},k,ub(u.w));
+   let ab=null;if(u.a){try{ab=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(u.a.iv),additionalData:te.encode('mariua-abas')},k,ub(u.a.ct))))}catch(_){}}
+   b.textContent='Abrindo…';await comChave(b64(vk),A.v,ab)}catch(err){m.textContent=err===0||(err&&err.name==='OperationError')?'E-mail ou senha incorretos, ou acesso não liberado para esta versão.':'Não foi possível abrir: '+(err&&err.message||err);b.disabled=false;b.textContent='Entrar'}}})();
+})();
+</script></body></html>
